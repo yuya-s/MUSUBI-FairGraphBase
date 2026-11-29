@@ -79,11 +79,12 @@ def run_trial_fairdrop(data, args, trial=1):
             optimizer_2.step()
 
             model.eval()
-            c_val = model(features, edge_index)
-            counter_c_val = model(counter_features, edge_index)
-            val_loss = F.binary_cross_entropy_with_logits(c_val[val_mask],
-                                                          labels[val_mask].unsqueeze(1).float().to(
-                                                              device))
+            with torch.no_grad():
+                c_val = model(features, edge_index)
+                counter_c_val = model(counter_features, edge_index)
+                val_loss = F.binary_cross_entropy_with_logits(c_val[val_mask],
+                                                              labels[val_mask].unsqueeze(1).float().to(
+                                                                  device))
 
             if epoch % 100 == 0:
                 print(f"[Train] Epoch {epoch}: train_c_loss: {cl_loss:.4f} | val_c_loss: {val_loss:.4f}")
