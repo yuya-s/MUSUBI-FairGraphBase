@@ -142,6 +142,44 @@ nifty:
             drop_feature_rate_1: [0.1, 0.01, 0.001, 0.0001]
             drop_feature_rate_2: [0.1, 0.01, 0.001, 0.0001]
 
+fairdrop:
+    gcn:
+        optimize_param:
+            hidden: [16, 32, 64, 128, 256]
+            gnn_layer_size: [2]
+            gnn_hidden: [16, 32, 64, 128, 256]
+            cls_layer_size: [2]
+            lr: [0.01, 0.001, 0.0001, 0.00001]
+            weight_decay: [0.01, 0.05, 0.001, 0.002, 0.0001, 0.00001]
+            delta: [0.1, 0.2, 0.3, 0.4]
+    gat:
+        optimize_param:
+            hidden: [16, 32, 64]
+            gnn_layer_size: [2]
+            gnn_hidden: [16, 32, 64]
+            cls_layer_size: [2]
+            lr: [0.01, 0.001, 0.0001, 0.00001]
+            weight_decay: [0.01, 0.05, 0.001, 0.002, 0.0001, 0.00001]
+            delta: [0.1, 0.2, 0.3, 0.4]
+    sage:
+        optimize_param:
+            hidden: [16, 32, 64]
+            gnn_layer_size: [2]
+            gnn_hidden: [16, 32, 64]
+            cls_layer_size: [2]
+            lr: [0.01, 0.001, 0.0001, 0.00001]
+            weight_decay: [0.01, 0.05, 0.001, 0.002, 0.0001, 0.00001]
+            delta: [0.1, 0.2, 0.3, 0.4]
+    h2gcn:
+        optimize_param:
+            hidden: [16, 32]
+            gnn_layer_size: [2]
+            gnn_hidden: [16, 32]
+            cls_layer_size: [2]
+            lr: [0.01, 0.001, 0.0001, 0.00001]
+            weight_decay: [0.01, 0.05, 0.001, 0.002, 0.0001, 0.00001]
+            delta: [0.1, 0.2, 0.3, 0.4]
+
 fairsin:
     gcn:
         optimize_param:

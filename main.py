@@ -199,13 +199,14 @@ def run(data, args):
 
             elif args.inprocessing == 'fairdrop':
                 # optimize param
-                fairdrop_optimize_hidden = params["fairdrop"]["optimize_param"]["hidden"]
-                fairdrop_optimize_gnn_layer_size = params["fairdrop"]["optimize_param"]["gnn_layer_size"]
-                fairdrop_optimize_gnn_hidden = params["fairdrop"]["optimize_param"]["gnn_hidden"]
-                fairdrop_optimize_cls_layer_size = params["fairdrop"]["optimize_param"]["cls_layer_size"]
-                fairdrop_optimize_lr = params["fairdrop"]["optimize_param"]["lr"]
-                fairdrop_optimize_weight_decay = params["fairdrop"]["optimize_param"]["weight_decay"]
-                fairdrop_optimize_delta = params["fairdrop"]["optimize_param"]["delta"]
+                fairdrop_optimize_param = get_inprocessing_param(params, "fairdrop", args, "optimize_param")
+                fairdrop_optimize_hidden = fairdrop_optimize_param["hidden"]
+                fairdrop_optimize_gnn_layer_size = fairdrop_optimize_param["gnn_layer_size"]
+                fairdrop_optimize_gnn_hidden = fairdrop_optimize_param["gnn_hidden"]
+                fairdrop_optimize_cls_layer_size = fairdrop_optimize_param["cls_layer_size"]
+                fairdrop_optimize_lr = fairdrop_optimize_param["lr"]
+                fairdrop_optimize_weight_decay = fairdrop_optimize_param["weight_decay"]
+                fairdrop_optimize_delta = fairdrop_optimize_param["delta"]
 
                 args.hidden = trial.suggest_categorical("hidden", fairdrop_optimize_hidden)
                 args.gnn_layer_size = trial.suggest_categorical("gnn_layer_size", fairdrop_optimize_gnn_layer_size)
