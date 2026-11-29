@@ -24,7 +24,7 @@ from utils.utils import balance_samples
 
 
 def remove_bind(trial, args, dataset_name, adj, features, labels, idx_train, idx_val, idx_test, sens,
-               need_norm_features=False, bind_del_rate=1):
+               need_norm_features=False, bind_del_rate=1, counter_features=None):
 
     args.device = torch.device(args.device if torch.cuda.is_available() else 'cpu')
     np.random.seed(args.bind_seed)
@@ -264,9 +264,12 @@ def remove_bind(trial, args, dataset_name, adj, features, labels, idx_train, idx
     labels = labels[mask]
     sens = sens[mask]
 
+    if counter_features is not None:
+        counter_features = counter_features[mask, :]
+
     adj = del_adj(harmful_flags, adj)
 
     edge_index = convert.from_scipy_sparse_matrix(adj)[0]
 
 
-    return adj, features, labels, idx_train, idx_val, idx_test, sens
+    return adj, features, labels, idx_train, idx_val, idx_test, sens, counter_features

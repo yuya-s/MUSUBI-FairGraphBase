@@ -33,9 +33,10 @@ def run_bind(data, args, trial=1):
                idx_test, data.sens, need_norm_features=False)
 
     # (BIND) bind_remove.py
-    newadj, newfeatures, newlabels, newidx_train, newidx_val, newidx_test, newsens \
+    newadj, newfeatures, newlabels, newidx_train, newidx_val, newidx_test, newsens, newcounter_features \
         = remove_bind(trial-1, args, data.dataset, data.adj, data.x, data.y, idx_train, idx_val,
-               idx_test, data.sens, need_norm_features=False, bind_del_rate=args.bind_del_rate)
+               idx_test, data.sens, need_norm_features=False, bind_del_rate=args.bind_del_rate,
+               counter_features=data.counter_x)
 
 
     newtrain_mask = index_to_mask(len(newlabels), torch.LongTensor(newidx_train))
@@ -49,6 +50,7 @@ def run_bind(data, args, trial=1):
 
     data.adj = newadj
     data.x = newfeatures
+    data.counter_x = newcounter_features
     data.edge_index = newedge_index
     data.adj_norm_sp = newadj_norm_sp
     data.y = newlabels
