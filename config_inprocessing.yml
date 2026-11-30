@@ -105,3 +105,28 @@ dabgnn:
         c_lr: [0.01, 0.001, 0.0001, 0.00001]
         weight_decay: [0.01, 0.05, 0.001, 0.002, 0.0001, 0.00001] 
         k: [1, 5, 10, 25, 50, 100] 
+
+fairsnr:
+    optimize_param:
+        hidden: [16, 32, 64, 128, 256]
+        gnn_layer_size: [2]
+        gnn_hidden: [16, 32, 64, 128, 256]
+        cls_layer_size: [2]
+        e_lr: [0.01, 0.001, 0.0001, 0.00001]
+        c_lr: [0.01, 0.001, 0.0001, 0.00001]
+        e_wd: [0.01, 0.05, 0.001, 0.002, 0.0001, 0]
+        c_wd: [0.01, 0.05, 0.001, 0.002, 0.0001, 0]
+        alpha_d: [0.001, 0.01, 0.1]
+    fixed_param:
+        i_lr: 0.01
+        i_wd: 0
+        warmup: 10
+        d_lr: 0.001
+        lambda_adv: 0.5
+        mv_lr: 0.01
+        dropout: 0.5
+        int_lambda: 0.01
+        int_reg: 0.02
+        target_lambda: 0.2
+        kl_lambda: 0.5
+        bias: 1

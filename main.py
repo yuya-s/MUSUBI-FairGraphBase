@@ -33,6 +33,7 @@ from methods.trainer_fairdrop import run_trial_fairdrop
 from methods.trainer_fairgb import run_trial_fairgb
 from methods.trainer_fairgt import run_trial_fairgt
 from methods.trainer_dabgnn import run_trial_dabgnn
+from methods.trainer_fairsnr import run_trial_fairsnr
 from methods.bind import run_bind
 from methods.undersampling import run_undersampling
 from methods.fairdrop import run_fairdrop
@@ -59,6 +60,8 @@ def get_run_trial_func(inprocessing):
         return run_trial_fairgt
     elif inprocessing == 'dabgnn':
         return run_trial_dabgnn
+    elif inprocessing == 'fairsnr':
+        return run_trial_fairsnr
 
 def get_run_preprocessing_func(preprocessing):
 
@@ -301,6 +304,45 @@ def run(data, args):
                 args.a_alpha = trial.suggest_categorical("a_alpha", dabgnn_optimize_a_alpha)
                 args.l_alpha = trial.suggest_categorical("l_alpha", dabgnn_optimize_l_alpha)
                 args.k = trial.suggest_categorical("k", dabgnn_optimize_k)
+
+            elif args.inprocessing == 'fairsnr':
+                # optimize param
+                fairsnr_optimize_hidden = params["fairsnr"]["optimize_param"]["hidden"]
+                fairsnr_optimize_gnn_layer_size = params["fairsnr"]["optimize_param"]["gnn_layer_size"]
+                fairsnr_optimize_gnn_hidden = params["fairsnr"]["optimize_param"]["gnn_hidden"]
+                fairsnr_optimize_cls_layer_size = params["fairsnr"]["optimize_param"]["cls_layer_size"]
+                fairsnr_optimize_e_lr = params["fairsnr"]["optimize_param"]["e_lr"]
+                fairsnr_optimize_c_lr = params["fairsnr"]["optimize_param"]["c_lr"]
+                fairsnr_optimize_e_wd = params["fairsnr"]["optimize_param"]["e_wd"]
+                fairsnr_optimize_c_wd = params["fairsnr"]["optimize_param"]["c_wd"]
+                fairsnr_optimize_alpha_d = params["fairsnr"]["optimize_param"]["alpha_d"]
+                # fixed param
+                fairsnr_fixed_param = params["fairsnr"]["fixed_param"]
+
+                args.hidden = trial.suggest_categorical("hidden", fairsnr_optimize_hidden)
+                args.gnn_layer_size = trial.suggest_categorical("gnn_layer_size", fairsnr_optimize_gnn_layer_size)
+                args.gnn_hidden = trial.suggest_categorical("gnn_hidden", fairsnr_optimize_gnn_hidden)
+                args.cls_layer_size = trial.suggest_categorical("cls_layer_size", fairsnr_optimize_cls_layer_size)
+                args.e_lr = trial.suggest_categorical("e_lr", fairsnr_optimize_e_lr)
+                args.c_lr = trial.suggest_categorical("c_lr", fairsnr_optimize_c_lr)
+                args.e_wd = trial.suggest_categorical("e_wd", fairsnr_optimize_e_wd)
+                args.c_wd = trial.suggest_categorical("c_wd", fairsnr_optimize_c_wd)
+                args.alpha_d = trial.suggest_categorical("alpha_d", fairsnr_optimize_alpha_d)
+
+                args.i_lr = fairsnr_fixed_param["i_lr"]
+                args.i_wd = fairsnr_fixed_param["i_wd"]
+                args.warmup = fairsnr_fixed_param["warmup"]
+                args.d_lr = fairsnr_fixed_param["d_lr"]
+                args.lambda_adv = fairsnr_fixed_param["lambda_adv"]
+                args.mv_lr = fairsnr_fixed_param["mv_lr"]
+                args.dropout = fairsnr_fixed_param["dropout"]
+                args.int_lambda = fairsnr_fixed_param["int_lambda"]
+                args.int_reg = fairsnr_fixed_param["int_reg"]
+                args.target_lambda = fairsnr_fixed_param["target_lambda"]
+                args.kl_lambda = fairsnr_fixed_param["kl_lambda"]
+                args.bias = fairsnr_fixed_param["bias"]
+            
+            
             t_total = time.time()
             all_metrics, best_eval_output =\
                 run_trial(data, args, args.trial_count)
@@ -512,7 +554,33 @@ def run(data, args):
             args.s_alpha = hparams['s_alpha'] 
             args.a_alpha = hparams['a_alpha'] 
             args.l_alpha = hparams['l_alpha'] 
-            args.k = hparams['k'] 
+            args.k = hparams['k']
+
+        elif args.inprocessing == 'fairsnr':
+            fairsnr_fixed_param = params["fairsnr"]["fixed_param"]
+
+            args.hidden = hparams['hidden']
+            args.gnn_layer_size = hparams['gnn_layer_size']
+            args.gnn_hidden = hparams['gnn_hidden']
+            args.cls_layer_size = hparams['cls_layer_size']
+            args.e_lr = hparams['e_lr']
+            args.c_lr = hparams['c_lr']
+            args.e_wd = hparams['e_wd']
+            args.c_wd = hparams['c_wd']
+            args.alpha_d = hparams['alpha_d']
+
+            args.i_lr = fairsnr_fixed_param["i_lr"]
+            args.i_wd = fairsnr_fixed_param["i_wd"]
+            args.warmup = fairsnr_fixed_param["warmup"]
+            args.d_lr = fairsnr_fixed_param["d_lr"]
+            args.lambda_adv = fairsnr_fixed_param["lambda_adv"]
+            args.mv_lr = fairsnr_fixed_param["mv_lr"]
+            args.dropout = fairsnr_fixed_param["dropout"]
+            args.int_lambda = fairsnr_fixed_param["int_lambda"]
+            args.int_reg = fairsnr_fixed_param["int_reg"]
+            args.target_lambda = fairsnr_fixed_param["target_lambda"]
+            args.kl_lambda = fairsnr_fixed_param["kl_lambda"]
+            args.bias = fairsnr_fixed_param["bias"]
         t_total = time.time()
 
 
