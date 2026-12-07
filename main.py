@@ -38,6 +38,7 @@ from methods.bind import run_bind
 from methods.undersampling import run_undersampling
 from methods.fairdrop import run_fairdrop
 from utils.utils import *
+from utils.representation_bias import probe_sensitive_attribute
 warnings.filterwarnings('ignore')
 import time
 
@@ -597,6 +598,12 @@ def run(data, args):
         if pf != 'Windows':
             gpu_usage = float(get_gpu_info()[args.gpu_no]['memory.used'])
 
+        # Representation bias measurement (disable with --no-rep_bias)
+        if args.rep_bias:
+            all_metrics[1].rep_bias = probe_sensitive_attribute(all_metrics[1].embedding, data, args.trial_count - 1,
+                                                                seed=args.seed + args.trial_count)
+        all_metrics[1].embedding = None  # free memory
+
         all_trial_metrics.append([all_metrics[1], gpu_usage, np.mean(train_time_all), main_total_time, best_output])
 
     return all_trial_metrics
@@ -666,7 +673,11 @@ def main(args):
         else:
             writer.writerow([''])
         writer.writerow([''])
-        writer.writerow(['no', 'ACC', 'AUC', 'F1', 'SP', 'EO', 'EA', 'CF', 'GPU Usage', 'Parameter Num', 'Train time', 'Total time'])
+        # Representation-bias columns (header -> key in metrics.rep_bias), appended only with --rep_bias.
+        rb_columns = {'RB-AUC': 'rb_auc', 'RB-BalAcc': 'rb_bal_acc', 'RB-Acc': 'rb_acc',
+                      'RB-Majority': 'majority'} if args.rep_bias else {}
+        writer.writerow(['no', 'ACC', 'AUC', 'F1', 'SP', 'EO', 'EA', 'CF', 'GPU Usage', 'Parameter Num', 'Train time', 'Total time']
+                        + list(rb_columns))
         accs, aucs, f1s, paritys, equalitys, equal_accuracys, counterfactual_fairnesss, acc_sens0s, auc_sens0s, f1_sens0s, acc_sens1s, auc_sens1s, f1_sens1s,\
             gpu_usages, parameter_nums, train_times, total_times = \
             [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []
@@ -678,7 +689,8 @@ def main(args):
             writer.writerow(
                 [(i+1), metrics.acc, metrics.auc, metrics.f1, metrics.parity, metrics.equality,
                  metrics.equal_accuracy, metrics.counterfactual_fairness, gpu_usage,
-                 metrics.model_param_cnt, train_time, total_time])
+                 metrics.model_param_cnt, train_time, total_time]
+                + [metrics.rep_bias[key] for key in rb_columns.values()])
             accs.append(metrics.acc)
             aucs.append(metrics.auc)
             f1s.append(metrics.f1)
@@ -704,6 +716,8 @@ def main(args):
         equalitys_pct = np.array(equalitys) * 100
         equal_accuracys_pct = np.array(equal_accuracys) * 100
         counterfactual_fairnesss_pct = np.array(counterfactual_fairnesss) * 100
+        rb_pcts = [np.array([trial_metrics[0].rep_bias[key] for trial_metrics in all_trial_metrics]) * 100
+                   for key in rb_columns.values()]
 
         writer.writerow(
             ['mean',
@@ -714,7 +728,8 @@ def main(args):
              f"{np.round(np.mean(equalitys_pct), decimals=2)} +- {np.round(np.var(equalitys_pct), decimals=2)}",
              f"{np.round(np.mean(equal_accuracys_pct), decimals=2)} +- {np.round(np.var(equal_accuracys_pct), decimals=2)}",
              f"{np.round(np.mean(counterfactual_fairnesss_pct), decimals=2)} +- {np.round(np.var(counterfactual_fairnesss_pct), decimals=2)}",
-             np.mean(gpu_usages), np.mean(parameter_nums), np.mean(train_times), np.mean(total_times)])
+             np.mean(gpu_usages), np.mean(parameter_nums), np.mean(train_times), np.mean(total_times)]
+            + [f"{np.round(np.mean(pct), decimals=2)} +- {np.round(np.var(pct), decimals=2)}" for pct in rb_pcts])
 
         for i, trial_metrics in enumerate(all_trial_metrics):
             writer.writerow([f'trial {i+1}'])
@@ -757,6 +772,7 @@ if __name__ == '__main__':
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--senserandom', type=bool, default=False)
     parser.add_argument('--device', type=str, default='cuda:0') # cuda or cpu
+    parser.add_argument('--rep_bias', action=argparse.BooleanOptionalAction, default=True) # disable rep-bias with --no-rep_bias
 
 
     args = parser.parse_args()
