@@ -127,7 +127,7 @@ def run_trial_fairgb(data, args, trial=1):
                 clean_val_out = model.c1(h)
                 counter_h = model.encoder(counter_features, data.edge_index)
                 counter_clean_val_out = model.c1(counter_h)
-            if early_stopper.check_stop(clean_val_out, counter_clean_val_out, data):
+            if early_stopper.check_stop(clean_val_out, counter_clean_val_out, data, embedding=h):
                 break
     all_metrics = early_stopper.get_all_metrics(data)
 

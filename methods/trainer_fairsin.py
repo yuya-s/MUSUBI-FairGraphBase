@@ -172,7 +172,7 @@ def run_trial_fairsin(data, args, trial=1):
                 counter_h = encoder(data.counter_x.to(args.device), data.edge_index)
                 counter_output = classifier(counter_h)
 
-            if early_stopper.check_stop(output, counter_output, data):
+            if early_stopper.check_stop(output, counter_output, data, embedding=h):
                 break
 
             end_time = time.time()

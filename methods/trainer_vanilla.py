@@ -74,7 +74,8 @@ def run_trial_vanilla(data, args, trial=1):
             optimizer_2.step()
 
             model.eval()
-            c_val = model(features, edge_index)
+            emb = model.encoder(features, edge_index)
+            c_val = model.c1(emb)
             counter_c_val = model(counter_features, edge_index)
             val_loss = F.binary_cross_entropy_with_logits(c_val[val_mask],
                                                           labels[val_mask].unsqueeze(1).float().to(
@@ -83,7 +84,7 @@ def run_trial_vanilla(data, args, trial=1):
             if epoch % 100 == 0:
                 print(f"[Train] Epoch {epoch}: train_c_loss: {cl_loss:.4f} | val_c_loss: {val_loss:.4f}")
 
-            if early_stopper.check_stop(c_val, counter_c_val, data):
+            if early_stopper.check_stop(c_val, counter_c_val, data, embedding=emb):
                 break
 
             end_time = time.time()

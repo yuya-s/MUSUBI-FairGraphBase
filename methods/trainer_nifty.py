@@ -120,7 +120,7 @@ def run_trial_nifty(data, args, trial=1):
             counter_emb = model.forward(counter_features.to(device), edge_index.to(device))
             counter_output = model.classifier(counter_emb)
 
-            if early_stopper.check_stop(output, counter_output, data):
+            if early_stopper.check_stop(output, counter_output, data, embedding=emb):
                 break
 
             end_time = time.time()
