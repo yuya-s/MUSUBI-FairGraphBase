@@ -190,7 +190,7 @@ def run_trial_dabgnn(data, args, trial=1):
                 cl_final = classifier_final(concat_emb_final)
                 counter_cl_final = classifier_final(concat_counter_emb_final)
                  
-            if early_stopper_final.check_stop(cl_final, counter_cl_final, data):
+            if early_stopper_final.check_stop(cl_final, counter_cl_final, data, embedding=concat_emb_final):
                 break                                    
  
             end_time = time.time()

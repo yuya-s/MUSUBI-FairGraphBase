@@ -24,6 +24,9 @@ class All_metrics:
         self.f1_sens1 = f1_sens1
         self.model_param_cnt = model_param_cnt
 
+        self.embedding = None # for Representation Bias
+        self.rep_bias = None
+
 
 class Early_stopper:
     def __init__(self, stop_count, metrics, alpha, trial, model_param_cnt):
@@ -37,8 +40,9 @@ class Early_stopper:
         self.best_val_tradeoff = float('-inf')
         self.early_stop_count = 0
         self.epoch = 0
+        self.best_embedding = None
 
-    def check_stop(self, output, counter_output, data):
+    def check_stop(self, output, counter_output, data, embedding=None):
         accs, auc_rocs, F1s, paritys, equalitys, equal_accuracys, counterfactual_fairness = calc_metrics(output, counter_output, data, self.trial-1)
         if self.metrics == 'acc':
             self.check_val = accs['val']
@@ -52,7 +56,8 @@ class Early_stopper:
             self.early_stop_count = 0
             self.best_epoc = self.epoch
             self.best_output = output
-            #self.best_embedding = embedding
+            if embedding is not None:
+                self.best_embedding = embedding.detach()
             self.test_acc = accs['test']
             self.test_auc_roc = auc_rocs['test']
             self.test_f1 = F1s['test']
@@ -83,6 +88,7 @@ class Early_stopper:
     def get_all_metrics(self, data):
         val_metrics = self.get_all_metrics_sub(data, True)
         test_metrics = self.get_all_metrics_sub(data, False)
+        test_metrics.embedding = self.best_embedding
         return [val_metrics, test_metrics]
 
     def get_all_metrics_sub(self, data, is_val):

@@ -71,11 +71,12 @@ def run_trial_fairgt(data, args, trial=1):
             optimizer.step()   
 
             model.eval()
-            c_val = model(processed_input)                                 
+            emb = model.embed(processed_input)
+            c_val = model.classify(emb)
             counter_c_val = model(processed_counter_input)
             cl_loss_val = F.binary_cross_entropy_with_logits(c_val[val_mask], labels[val_mask].unsqueeze(1).float().to(device))                                      
 
-            if early_stopper.check_stop(c_val, counter_c_val, data):
+            if early_stopper.check_stop(c_val, counter_c_val, data, embedding=emb):
                 break
 
             end_time = time.time()

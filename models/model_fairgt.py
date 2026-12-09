@@ -51,8 +51,7 @@ class FairGT(nn.Module):
 
         self.apply(lambda module: init_params(module, n_layers=self.n_layers))
 
-    def forward(self, batched_data):
-
+    def embed(self, batched_data):
 
         tensor = self.att_embeddings_nope(batched_data)
 
@@ -79,8 +78,13 @@ class FairGT(nn.Module):
 
         output = (node_tensor + neighbor_tensor).squeeze()
 
+        return output
 
-        output = self.Linear1(torch.relu(self.out_proj(output)))
+    def classify(self, emb):
+        return self.Linear1(torch.relu(self.out_proj(emb)))
+
+    def forward(self, batched_data):
+        output = self.classify(self.embed(batched_data))
 
         return output
       #  return torch.log_softmax(output, dim=1)

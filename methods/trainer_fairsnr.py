@@ -132,7 +132,7 @@ def run_trial_fairsnr(data, args, trial=1):
                                                                 device))
 
 
-                if early_stopper.check_stop(output, counter_output, data):
+                if early_stopper.check_stop(output, counter_output, data, embedding=z_val):
                     break
 
                 end_time = time.time()

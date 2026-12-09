@@ -119,10 +119,10 @@ def run_trial_fairgnn(data, args, trial=1):
             )
             model.eval()
 
-            _, _,output = model(edge_index, features)
+            _, emb, output = model(edge_index, features)
             _, _, counter_output = model(edge_index, counter_features)
 
-            if early_stopper.check_stop(output, counter_output, data):
+            if early_stopper.check_stop(output, counter_output, data, embedding=emb):
                 break
 
             end_time = time.time()
